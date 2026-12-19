@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stardew Save Editor</title>
-<meta name="description" content="Edit your Stardew Valley save file in your browser. Nothing is uploaded.">
+<meta name="description" content="Edit your Stardew Valley save file in your browser on PC or Android. Nothing is uploaded.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -55,7 +55,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <body>
 <main>
 <h1>Stardew Save Editor</h1>
-<p class="sub">Edit your Stardew Valley 1.6 save in your browser. Your file is never uploaded.</p>
+<p class="sub">Edit your Stardew Valley 1.6 save in your browser on PC or Android. Your file is never uploaded.</p>
 
 <div class="box warn"><strong>Back up first.</strong> Copy your main save file (the one with the same name as its folder, no extension) somewhere safe before you edit. A wrong value can break a save.</div>
 
@@ -63,8 +63,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <h2>How to use</h2>
 <ol>
 <li>Close Stardew Valley completely.</li>
-<li>Find your save folder on Android:<br>
+<li><b>Find your save folder:</b>
+<br><br><b>Android:</b>
 <span class="path-box">/storage/emulated/0/Android/data/com.chucklefish.stardewvalley/files/Saves/</span>
+<b>PC (Windows):</b>
+<span class="path-box">%AppData%\StardewValley\Saves\</span>
+<small class="sub">Tip: paste that into the File Explorer address bar and press Enter.</small>
+<b>PC (Mac / Linux):</b>
+<span class="path-box">~/.config/StardewValley/Saves/</span>
 Inside it, open the folder named like your farm plus a number, for example <code>OniFarm_457279682</code>.</li>
 <li>Upload the file that has the <b>exact same name as its folder</b> (no extension), for example <code>OniFarm_457279682</code>. <b>Not</b> <code>SaveGameInfo</code> and <b>not</b> anything ending in <code>_old</code>.
 <br><br>
@@ -80,7 +86,7 @@ Inside it, open the folder named like your farm plus a number, for example <code
 <details><summary>On Android, I can't see the Saves folder</summary>
 <p>On Android 11 and newer, browsers can't open the <code>Android/data</code> folder. Use a file manager to copy your main save file to <code>Downloads</code>, upload it from there, then copy the edited file back into the same save folder.</p></details>
 <details><summary>Tips</summary>
-<p>Upload your save file (the one with the same name as your folder, like <code>OniFarm_457279682</code>), pick what you want to change, and download it back. Works in the browser, nothing gets uploaded.</p>
+<p>Upload your save file (the one with the same name as your folder, like <code>OniFarm_457279682</code>), pick what you want to change, and download it back. Works in the browser on PC and Android, nothing gets uploaded.</p>
 <p>⚠️ After you load the game, if it asks <b>"restore from where you previously left off?"</b> — press <b>❌ No</b>, then hit <b>LOAD</b> so your edits apply.</p>
 <p>To prevent that prompt completely, rename the old save to <code>.txt</code> (e.g. <code>OniFarm_457279682.txt</code>) or move it out of the folder before launching. The game only reads files without a <code>.txt</code> extension.</p>
 <p>Keep money under 2,000,000,000. If you raise a skill level, raise its XP too (Skills tab does both). Locked fields are IDs that can corrupt a save, so they can't be edited.</p>
