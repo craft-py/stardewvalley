@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stardew Save Editor</title>
+<meta name="description" content="Edit your Stardew Valley save file in your browser on PC or Android. Nothing is uploaded.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3e6;--panel:#fbfdf7;--ink:#1d2a1a;--mute:#5b6a55;--line:#cbd8bf;--accent:#2f7a3a;--accent-ink:#fff;--warn:#fff3cf;--warn-ink:#5a4300;--bad:#b3261e;--ok:#1e6b2e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121a14;--panel:#1b261e;--ink:#e6f0df;--mute:#9db095;--line:#2f4034;--accent:#6fcf7b;--accent-ink:#0c1a0f;--warn:#3a2f0b;--warn-ink:#ffe39a;--bad:#ff8a80;--ok:#8fe39a}}
+*{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:760px;margin:0 auto;padding:16px}
+h1,h2{font-family:"Pixelify Sans",ui-monospace,monospace;margin:0}
+h1{font-size:1.85rem;line-height:1.15}
+h2{font-size:1.15rem;margin-bottom:10px}
+p{margin:6px 0}
+.sub{color:var(--mute);font-size:.95rem}
+.box{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.warn{background:var(--warn);color:var(--warn-ink);border-color:transparent}
+ol{margin:8px 0;padding-left:20px}
+li{margin:8px 0}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+code{background:var(--bg);padding:2px 6px;border-radius:5px;font-size:.85em;word-break:break-all;overflow-wrap:anywhere}
+.path-box{display:block;background:var(--bg);padding:8px 10px;border-radius:6px;font-size:.8rem;word-break:break-all;margin:6px 0;border:1px solid var(--line)}
+.folder-img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);margin:10px 0;display:block}
+input[type=file]{width:100%;padding:12px;border:2px dashed var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:.9rem}
+button,.btn{font:inherit;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:12px 16px;font-weight:700;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;position:sticky;top:0;background:var(--bg);z-index:2;padding-top:8px;width:100%}
+.tabs button{white-space:nowrap;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:8px 12px;font-size:.9rem}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row label{overflow-wrap:anywhere;font-size:.95rem;min-width:0}
+.row small{display:block;color:var(--mute)}
+.row input,.row select,#search{width:100%;min-width:0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.row input.changed,.row select.changed{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.row input:disabled{opacity:.6}
+#search{margin:8px 0}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);width:100%}
+#status{color:var(--mute);flex:1 1 100%;font-size:.9rem}
+.err{color:var(--bad);font-weight:600;font-size:.95rem}
+[hidden]{display:none!important}
+@media(max-width:480px){
+  main{padding:12px}
+  .row{grid-template-columns:1fr}
+  .row input,.row select{padding:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Stardew Save Editor</h1>
+<p class="sub">Edit your Stardew Valley 1.6 save in your browser on PC or Android. Your file is never uploaded.</p>
+
+<div class="box warn"><strong>Back up first.</strong> Copy your main save file (the one with the same name as its folder, no extension) somewhere safe before you edit. A wrong value can break a save.</div>
+
+<div class="box">
+<h2>How to use</h2>
+<ol>
+<li>Close Stardew Valley completely.</li>
+<li><b>Find your save folder:</b>
+<br><br><b>Android:</b>
+<span class="path-box">/storage/emulated/0/Android/data/com.chucklefish.stardewvalley/files/Saves/</span>
+<b>PC (Windows):</b>
+<span class="path-box">%AppData%\StardewValley\Saves\</span>
+<small class="sub">Tip: paste that into the File Explorer address bar and press Enter.</small>
+<b>PC (Mac / Linux):</b>
+<span class="path-box">~/.config/StardewValley/Saves/</span>
+Inside it, open the folder named like your farm plus a number, for example <code>OniFarm_457279682</code>.</li>
+<li>Upload the file that has the <b>exact same name as its folder</b> (no extension), for example <code>OniFarm_457279682</code>. <b>Not</b> <code>SaveGameInfo</code> and <b>not</b> anything ending in <code>_old</code>.
+<br><br>
+<b>Example of the right file:</b><br>
+<img class="folder-img" src="save-folder.jpg" alt="Screenshot of the Saves folder showing the main save file with no extension, next to SaveGameInfo and _old. Upload the one with the same name as the folder.">
+<small class="sub">Upload the file with the same name as its folder (no extension).</small>
+</li>
+<li>Change values in the tabs. Edited fields get a green outline.</li>
+<li>Press <b>Download edited save</b>. Copy the downloaded file into the save folder and replace the original. If the name gets an extension or a number, rename it to match the original exactly.</li>
+<li><b>Stop the game from using the old save:</b> Before opening the game, rename the original save file (or the <code>_old</code> file) to add <code>.txt</code> at the end, for example <code>OniFarm_457279682.txt</code>, or move it out of the folder. The game can't read <code>.txt</code>, so it will load your edited file instead of asking to "restore from where you left off".</li>
+<li>Open the game and load your save.</li>
+</ol>
+<details><summary>On Android, I can't see the Saves folder</summary>
+<p>On Android 11 and newer, browsers can't open the <code>Android/data</code> folder. Use a file manager to copy your main save file to <code>Downloads</code>, upload it from there, then copy the edited file back into the same save folder.</p></details>
+<details><summary>Tips</summary>
+<p>Upload your save file (the one with the same name as your folder, like <code>OniFarm_457279682</code>), pick what you want to change, and download it back. Works in the browser on PC and Android, nothing gets uploaded.</p>
+<p>⚠️ After you load the game, if it asks <b>"restore from where you previously left off?"</b> — press <b>❌ No</b>, then hit <b>LOAD</b> so your edits apply.</p>
+<p>To prevent that prompt completely, rename the old save to <code>.txt</code> (e.g. <code>OniFarm_457279682.txt</code>) or move it out of the folder before launching. The game only reads files without a <code>.txt</code> extension.</p>
+<p>Keep money under 2,000,000,000. If you raise a skill level, raise its XP too (Skills tab does both). Locked fields are IDs that can corrupt a save, so they can't be edited.</p>
+</details>
+</div>
+
+<div class="box">
+<h2>Open your save</h2>
+<input id="file" type="file" aria-label="Choose your save file">
+<p id="msg" class="sub"></p>
+</div>
+
+<section id="editor" hidden>
+<div class="tabs" role="tablist" id="tabs"></div>
+<input id="search" type="search" placeholder="Filter fields in this tab" aria-label="Filter fields">
+<div id="panel" class="box"></div>
+<div class="bar">
+<button id="dl">Download edited save</button>
+<button id="reset" class="alt">Undo all changes</button>
+<span id="status">No changes yet.</span>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var LOCKED=["UniqueMultiplayerID","uniqueIDForThisGame","latestID","gameVersion","lastAppliedSaveFix","saveTime","millisecondsPlayed","disconnectDay"];
+var MAXV={money:2000000000,totalMoneyEarned:2000000000,clubCoins:2000000000,qiGems:10000};
+var SEASONS=["spring","summer","fall","winter"];
+var SKILLS=[["Farming","farmingLevel"],["Fishing","fishingLevel"],["Foraging","foragingLevel"],["Mining","miningLevel"],["Combat","combatLevel"],["Luck","luckLevel"]];
+var XP=[0,100,380,770,1300,2150,3300,4800,6900,10000,15000];
+var QUAL=[["Normal",0],["Silver",1],["Gold",2],["Iridium",4]];
+
+var ALL=[],limit=60,text="",fname="save",root=null,player=null,edits=new Map(),tab="Player";
+var $=function(id){return document.getElementById(id)};
+
+function parse(src){
+  var re=/<(\/?)([\w:.-]+)([^>]*?)(\/?)>/g,m,stack=[],top={tag:"#doc",kids:[]};
+  stack.push(top);
+  while((m=re.exec(src))){
+    var close=m[1]==="/",self=m[4]==="/";
+    if(close){
+      var n=stack.pop();
+      n.vEnd=m.index;
+      if(!n.kids.length){n.leaf=true;n.value=src.slice(n.vStart,n.vEnd)}
+    }else{
+      var node={tag:m[2],kids:[],vStart:re.lastIndex,parent:stack[stack.length-1]};
+      node.parent.kids.push(node);
+      if(!self)stack.push(node);else{node.leaf=true;node.value="";node.nil=true;node.vStart=node.vEnd=re.lastIndex}
+    }
+  }
+  return top.kids[0];
+}
+function kid(n,t){for(var i=0;i<n.kids.length;i++)if(n.kids[i].tag===t)return n.kids[i];return null}
+function leaves(n){return n.kids.filter(function(k){return k.leaf&&!k.nil})}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function unesc(s){return s.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")}
+
+function checkFile(name,src){
+  var base=name.toLowerCase();
+  if(base.indexOf("savegameinfo")>-1)
+    throw new Error("That's SaveGameInfo, not the main save. Open the folder named <YourFarm>_<number> and upload the file with the same name as the folder (no extension).");
+  if(base.slice(-4)==="_old"||base.indexOf("_old.")>-1)
+    throw new Error("That's an old backup (_old), not the main save. Upload the file with the same name as its folder (no extension).");
+  if(base.slice(-4)===".txt")
+    throw new Error("That's a renamed backup (.txt). Upload the main save file with no extension.");
+  var r;
+  try{r=parse(src)}catch(e){throw new Error("Not an XML file.")}
+  var p=r&&(r.tag==="Farmer"?r:kid(r,"player"));
+  if(!p)throw new Error("No player found. Make sure you chose the main save file: the one with the same name as its folder (no extension).");
+  return r;
+}
+
+function load(src,name){
+  var r=checkFile(name,src);
+  text=src;fname=name;root=r;player=r.tag==="Farmer"?r:kid(r,"player");edits.clear();
+}
+
+function field(n,label,opts){
+  opts=opts||{};
+  var cur=edits.has(n)?edits.get(n):unesc(n.value);
+  var row=document.createElement("div");row.className="row";
+  var lab=document.createElement("label");lab.textContent=label;
+  var locked=LOCKED.indexOf(n.tag)>-1||opts.locked;
+  if(locked){var s=document.createElement("small");s.textContent="Locked: can corrupt your save";lab.appendChild(s)}
+  var el;
+  var orig=unesc(n.value);
+  if(opts.options){
+    el=document.createElement("select");
+    opts.options.forEach(function(o){var op=document.createElement("option");op.value=o[1];op.textContent=o[0];el.appendChild(op)});
+    if(!opts.options.some(function(o){return String(o[1])===cur})){var x=document.createElement("option");x.value=cur;x.textContent=cur;el.appendChild(x)}
+    el.value=cur;
+  }else if(orig==="true"||orig==="false"){
+    el=document.createElement("select");
+    ["true","false"].forEach(function(v){var op=document.createElement("option");op.value=v;op.textContent=v;el.appendChild(op)});
+    el.value=cur;
+  }else{
+    el=document.createElement("input");
+    var num=/^-?\d+(\.\d+)?$/.test(orig);
+    el.type=num?"number":"text";
+    if(num){el.step=/\./.test(orig)?"any":"1";if(MAXV[n.tag]!==undefined){el.max=MAXV[n.tag];el.min=0}}
+    el.value=cur;
+  }
+  el.setAttribute("aria-label",label);
+  if(locked)el.disabled=true;
+  if(cur!==orig)el.classList.add("changed");
+  el.addEventListener("change",function(){
+    var v=el.value;
+    if(el.type==="number"){
+      if(v===""||isNaN(Number(v))){el.value=orig;return}
+      if(MAXV[n.tag]!==undefined&&Number(v)>MAXV[n.tag]){v=String(MAXV[n.tag]);el.value=v}
+    }
+    if(v===orig){edits.delete(n);el.classList.remove("changed")}
+    else{edits.set(n,v);el.classList.add("changed")}
+    status();
+    if(opts.after)opts.after(v);
+  });
+  row.appendChild(lab);row.appendChild(el);
+  row.dataset.k=label.toLowerCase();
+  return row;
+}
+
+var SKIP_PLAYER=SKILLS.map(function(s){return s[1]});
+var TABS={
+  "Player":function(p){
+    leaves(player).filter(function(n){return SKIP_PLAYER.indexOf(n.tag)<0}).forEach(function(n){p.appendChild(field(n,n.tag))});
+  },
+  "Skills":function(p){
+    var xp=kid(player,"experiencePoints");
+    SKILLS.forEach(function(s,i){
+      var lv=kid(player,s[1]);if(!lv)return;
+      var xpn=xp&&xp.kids[i];
+      var lf=field(lv,s[0]+" level",{options:XP.slice(0,11).map(function(_,l){return [String(l),String(l)]}),after:function(v){
+        if(xpn&&xpn.leaf){var need=XP[Number(v)];edits.set(xpn,String(need));status();render()}
+      }});
+      p.appendChild(lf);
+      if(xpn&&xpn.leaf)p.appendChild(field(xpn,s[0]+" XP"));
+    });
+    var note=document.createElement("p");note.className="sub";
+    note.textContent="Changing a level also sets its XP to match. At levels 5 and 10 the game asks you to pick a profession.";
+    p.appendChild(note);
+  },
+  "Inventory":function(p){
+    var items=kid(player,"items");if(!items){p.textContent="No inventory found.";return}
+    var any=false;
+    items.kids.forEach(function(it,i){
+      if(it.nil||!kid(it,"name"))return;
+      any=true;
+      var name=unesc(kid(it,"name").value);
+      var st=kid(it,"stack"),q=kid(it,"quality");
+      if(st)p.appendChild(field(st,"Slot "+(i+1)+": "+name+" (amount)"));
+      if(q)p.appendChild(field(q,"Slot "+(i+1)+": "+name+" (quality)",{options:QUAL.map(function(o){return [o[0],String(o[1])]})}));
+    });
+    if(!any)p.textContent="Your backpack is empty.";
+    var note=document.createElement("p");note.className="sub";
+    note.textContent="Amounts work for items you already have. Tools have no amount here.";
+    p.appendChild(note);
+  },
+  "World":function(p){
+    leaves(root).forEach(function(n){
+      p.appendChild(field(n,n.tag,n.tag==="currentSeason"?{options:SEASONS.map(function(s){return [s,s]})}:{}));
+    });
+  },
+  "Everything else":function(p){
+    var hint=document.createElement("p");hint.className="sub";
+    hint.textContent="Every other value in the file (relationships, mail, locations, and more). Type in the filter box to find one, for example: friendship, Abigail, mail. Be careful here.";
+    p.appendChild(hint);
+    ALL=[];
+    (function walk(n,path,depth){
+      n.kids.forEach(function(k){
+        if(depth>6)return;
+        if(k.leaf&&!k.nil){
+          if(path.length<=2||path.join("/").indexOf(root.tag+"/player/items")===0)return;
+          ALL.push({n:k,label:path.slice(1).join(" › ")+" › "+k.tag});
+        }else if(!k.leaf)walk(k,path.concat(k.tag),depth+1);
+      });
+    })(root,[root.tag],0);
+    var box=document.createElement("div");box.id="allbox";p.appendChild(box);
+    limit=60;renderAll();
+  }
+};
+
+function render(){
+  var tabs=$("tabs");tabs.innerHTML="";
+  Object.keys(TABS).forEach(function(t){
+    var b=document.createElement("button");b.textContent=t;b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",t===tab);
+    b.onclick=function(){tab=t;$("search").value="";render()};
+    tabs.appendChild(b);
+  });
+  var p=$("panel");p.innerHTML="";
+  var h=document.createElement("h2");h.textContent=tab;p.appendChild(h);
+  TABS[tab](p);
+  filter();status();
+}
+function renderAll(){
+  var box=$("allbox");if(!box)return;
+  var q=$("search").value.trim().toLowerCase();
+  var res=ALL.filter(function(x){return !q||x.label.toLowerCase().indexOf(q)>-1});
+  box.innerHTML="";
+  var info=document.createElement("p");info.className="sub";
+  info.textContent=res.length+" values"+(q?" match your filter.":" in total. Showing the first "+Math.min(limit,res.length)+".");
+  box.appendChild(info);
+  res.slice(0,limit).forEach(function(x){box.appendChild(field(x.n,x.label))});
+  if(res.length>limit){
+    var more=document.createElement("button");more.className="alt";more.textContent="Show 60 more";
+    more.onclick=function(){limit+=60;renderAll()};
+    box.appendChild(more);
+  }
+}
+function filter(){
+  if(tab==="Everything else"){limit=60;renderAll();return}
+  var q=$("search").value.trim().toLowerCase();
+  document.querySelectorAll("#panel .row").forEach(function(r){r.hidden=q&&r.dataset.k.indexOf(q)<0});
+}
+function status(){
+  var c=edits.size;
+  $("status").textContent=c?c+" value"+(c>1?"s":"")+" changed.":"No changes yet.";
+}
+
+function build(){
+  var list=Array.from(edits.entries()).sort(function(a,b){return b[0].vStart-a[0].vStart});
+  var out=text;
+  list.forEach(function(e){out=out.slice(0,e[0].vStart)+esc(e[1])+out.slice(e[0].vEnd)});
+  return out;
+}
+
+$("file").addEventListener("change",function(ev){
+  var f=ev.target.files[0];if(!f)return;
+  var msg=$("msg");msg.className="sub";msg.textContent="Reading...";
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      load(rd.result,f.name);
+      var v=kid(root,"gameVersion");
+      var ver=v?unesc(v.value):"unknown";
+      var fn=kid(player,"farmName"),uid=kid(root,"uniqueIDForThisGame");
+      var farm=fn?unesc(fn.value):"",id=uid?unesc(uid.value):"";
+      var info="Loaded "+f.name+" — farm \""+farm+"\", save ID "+id+".";
+      if(ver.indexOf("1.6")===0){msg.className="sub";msg.textContent=info+" Game version "+ver+". Looks like the right file.";}
+      else{msg.className="sub";msg.textContent=info+" Game version "+ver+" — this editor is made for 1.6, so be extra careful.";}
+      $("editor").hidden=false;tab="Player";render();
+    }catch(e){
+      $("editor").hidden=true;msg.className="err";msg.textContent=e.message;
+    }
+  };
+  rd.onerror=function(){msg.className="err";msg.textContent="Could not read that file."};
+  rd.readAsText(f);
+});
+$("search").addEventListener("input",filter);
+$("reset").onclick=function(){edits.clear();render()};
+$("dl").onclick=function(){
+  var blob=new Blob([build()],{type:"application/octet-stream"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  $("status").textContent="Downloaded "+fname+". Copy it into your save folder.";
+};
+})();
+</script>
+</body>
+</html>
